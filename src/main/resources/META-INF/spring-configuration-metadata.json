@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "app.upload.dir",
+      "type": "java.lang.String",
+      "description": "Root directory for storing uploaded resumes, company logos, and profile images.",
+      "defaultValue": "uploads"
+    }
+  ]
+}

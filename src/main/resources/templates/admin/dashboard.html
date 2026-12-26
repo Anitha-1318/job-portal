@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: adminSidebar('dashboard')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <h2 class="h4 fw-bold mb-4">Platform Administration Dashboard</h2>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card p-3">
+                    <div class="small text-muted">Total Users</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalUsers}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card info p-3">
+                    <div class="small text-muted">Active Jobs</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.activeJobs}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card warning p-3">
+                    <div class="small text-muted">Pending Verifications</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.pendingVerificationCount}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card success p-3">
+                    <div class="small text-muted">Total Applications</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalApplications}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card-modern p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Users</h5>
+                        <a th:href="@{/admin/users}" class="small text-decoration-none">Manage Users</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>User</th><th>Role</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="u : ${recentUsers}">
+                                <td>
+                                    <div class="fw-semibold" th:text="${u.username}">user</div>
+                                    <div class="small text-muted" th:text="${u.email}">email</div>
+                                </td>
+                                <td><span class="badge badge-soft-secondary" th:text="${u.role}">ROLE</span></td>
+                                <td>
+                                    <span class="badge" th:classappend="${u.isActive} ? 'badge-soft-success' : 'badge-soft-danger'"
+                                          th:text="${u.isActive} ? 'Active' : 'Inactive'">Active</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card-modern p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Job Postings</h5>
+                        <a th:href="@{/admin/jobs}" class="small text-decoration-none">Moderate Jobs</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Title</th><th>Company</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="j : ${recentJobs}">
+                                <td class="fw-semibold" th:text="${j.title}">Title</td>
+                                <td th:text="${j.employer.companyName}">Company</td>
+                                <td><span class="badge badge-soft-primary" th:text="${j.status.displayName}">ACTIVE</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

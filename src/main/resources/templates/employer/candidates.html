@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Search Candidates')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('candidates')}"></aside>
+
+    <main class="dashboard-content">
+        <h2 class="h4 fw-bold mb-4">Search Candidates</h2>
+
+        <div class="card-modern p-3 mb-4">
+            <form th:action="@{/employer/candidates}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Skills / Name / Headline</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="e.g., Java, React">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Location</label>
+                    <input type="text" name="location" th:value="${location}" class="form-control form-control-sm" placeholder="City or Remote">
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="openToWorkOnly" value="true" th:checked="${openToWorkOnly}" id="openOnly">
+                        <label class="form-check-label small" for="openOnly">Open to work only</label>
+                    </div>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <div th:if="${candidatesPage.empty}" class="card-modern p-5 text-center text-muted">No matching candidates found.</div>
+
+        <div class="row g-3" th:if="${!candidatesPage.empty}">
+            <div class="col-md-6 col-lg-4" th:each="c : ${candidatesPage.content}">
+                <div class="card-modern p-4 h-100 d-flex flex-column">
+                    <h5 class="fw-bold mb-1" th:text="${c.user.fullName}">Name</h5>
+                    <div class="small text-primary mb-2" th:text="${c.headline != null ? c.headline : 'Job Seeker'}">Headline</div>
+                    <div class="small text-muted mb-2" th:if="${c.location != null}">
+                        <i class="bi bi-geo-alt me-1"></i><span th:text="${c.location}">Location</span>
+                    </div>
+                    <p class="small text-muted mb-3" th:text="${c.skills != null ? #strings.abbreviate(c.skills, 90) : 'No skills listed'}"></p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="badge" th:classappend="${c.isOpenToWork} ? 'badge-soft-success' : 'badge-soft-secondary'"
+                              th:text="${c.isOpenToWork} ? 'Open to Work' : 'Passive'">Status</span>
+                        <a th:href="@{/employer/candidates/{id}(id=${c.id})}" class="btn btn-sm btn-outline-primary">View Profile</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

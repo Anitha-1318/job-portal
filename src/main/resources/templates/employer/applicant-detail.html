@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review Applicant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('applicants')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <a th:href="@{/employer/applicants}" class="btn btn-sm btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Applicants
+        </a>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card-modern p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="fw-bold mb-1" th:text="${application.user.fullName}">Candidate Name</h3>
+                            <div class="text-muted small">
+                                <span th:text="${application.user.email}">Email</span>
+                                <span th:if="${application.user.phone != null}" th:text="' • ' + ${application.user.phone}"></span>
+                            </div>
+                            <div class="small fw-semibold text-primary mt-1" th:text="${application.jobSeeker.headline}">Headline</div>
+                        </div>
+                        <span class="badge badge-soft-primary fs-6 px-3 py-2" th:text="${application.status.displayName}">PENDING</span>
+                    </div>
+
+                    <p class="small text-muted mb-3" th:if="${application.jobSeeker.skills != null}">
+                        <strong>Skills:</strong> <span th:text="${application.jobSeeker.skills}"></span>
+                    </p>
+
+                    <div th:if="${application.resumeUrl != null}" class="mb-4">
+                        <a th:href="@{'/files/' + ${application.resumeUrl}}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>View / Download Resume
+                        </a>
+                    </div>
+
+                    <div th:if="${application.coverLetter != null && !#strings.isEmpty(application.coverLetter)}" class="mb-4">
+                        <h6 class="fw-bold">Cover Letter</h6>
+                        <p class="text-secondary small mb-0" style="white-space: pre-line;" th:text="${application.coverLetter}"></p>
+                    </div>
+
+                    <h6 class="fw-bold">Status History</h6>
+                    <div class="timeline-log" th:text="${application.notes != null ? application.notes : 'No notes yet.'}"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-modern p-4">
+                    <h5 class="fw-bold mb-3">Update Decision</h5>
+                    <form th:action="@{/employer/applicants/{id}/status(id=${application.id})}" th:object="${statusDto}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Application Status</label>
+                            <select th:field="*{status}" class="form-select">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Review Note (Optional)</label>
+                            <textarea th:field="*{notes}" rows="3" class="form-control" placeholder="Add interview or feedback notes..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

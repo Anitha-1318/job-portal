@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${jobForm.id != null ? 'Edit Job' : 'Post a Job'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('post-job')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <h2 class="h4 fw-bold mb-4" th:text="${jobForm.id != null ? 'Edit Job Posting' : 'Post a New Job'}">Post Job</h2>
+
+        <div class="card-modern p-4">
+            <form th:action="${jobForm.id != null} ? @{/employer/jobs/{id}(id=${jobForm.id})} : @{/employer/jobs}"
+                  th:object="${jobForm}" method="post">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold">Job Title *</label>
+                        <input type="text" th:field="*{title}" class="form-control" required>
+                        <div class="text-danger small" th:errors="*{title}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Location *</label>
+                        <input type="text" th:field="*{location}" class="form-control" placeholder="e.g., Remote / New York" required>
+                        <div class="text-danger small" th:errors="*{location}"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Job Type *</label>
+                        <select th:field="*{jobType}" class="form-select" required>
+                            <option th:each="t : ${jobTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Experience Level *</label>
+                        <select th:field="*{experienceLevel}" class="form-select" required>
+                            <option th:each="lvl : ${experienceLevels}" th:value="${lvl}" th:text="${lvl.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select th:field="*{status}" class="form-select">
+                            <option th:each="s : ${jobStatuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Currency</label>
+                        <input type="text" th:field="*{currency}" class="form-control" placeholder="USD">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Min Salary</label>
+                        <input type="number" step="0.01" th:field="*{salaryMin}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Max Salary</label>
+                        <input type="number" step="0.01" th:field="*{salaryMax}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Open Positions</label>
+                        <input type="number" min="1" th:field="*{positions}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Expiration Date (Optional)</label>
+                    <input type="date" th:field="*{expiresDate}" class="form-control" style="max-width: 240px;">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Job Description *</label>
+                    <textarea th:field="*{description}" rows="4" class="form-control" required></textarea>
+                    <div class="text-danger small" th:errors="*{description}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Responsibilities</label>
+                    <textarea th:field="*{responsibilities}" rows="3" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Requirements</label>
+                    <textarea th:field="*{requirements}" rows="3" class="form-control"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Save Job Posting</button>
+                    <a th:href="@{/employer/jobs}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

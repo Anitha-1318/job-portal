@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Company Profile')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('profile')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <h2 class="h4 fw-bold mb-4">Company & Employer Profile</h2>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card-modern p-4">
+                    <form th:action="@{/employer/profile}" th:object="${profileDto}" method="post">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Contact First Name *</label>
+                                <input type="text" th:field="*{firstName}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Contact Last Name *</label>
+                                <input type="text" th:field="*{lastName}" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Company Name *</label>
+                                <input type="text" th:field="*{companyName}" class="form-control" required>
+                                <div class="text-danger small" th:errors="*{companyName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone</label>
+                                <input type="text" th:field="*{phone}" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Industry</label>
+                                <input type="text" th:field="*{industry}" class="form-control" placeholder="e.g., Software & IT">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Company Size</label>
+                                <input type="text" th:field="*{companySize}" class="form-control" placeholder="e.g., 50-200 employees">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Location</label>
+                                <input type="text" th:field="*{location}" class="form-control" placeholder="Headquarters city">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Website</label>
+                            <input type="url" th:field="*{companyWebsite}" class="form-control" placeholder="https://example.com">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Company Description</label>
+                            <textarea th:field="*{companyDescription}" rows="4" class="form-control"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4">Save Company Profile</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-modern p-4">
+                    <h5 class="fw-bold mb-3">Company Logo</h5>
+                    <div class="text-center mb-3">
+                        <img th:if="${employer.companyLogo != null}" th:src="@{'/files/' + ${employer.companyLogo}}"
+                             class="rounded border" style="width:100px;height:100px;object-fit:cover;" alt="Logo">
+                        <div th:if="${employer.companyLogo == null}" class="avatar-circle mx-auto" style="width:100px;height:100px;font-size:2rem;">
+                            <i class="bi bi-building"></i>
+                        </div>
+                    </div>
+                    <form th:action="@{/employer/profile/logo}" method="post" enctype="multipart/form-data">
+                        <input type="file" name="logoFile" class="form-control form-control-sm mb-2" accept=".png,.jpg,.jpeg,.webp" required>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Upload Logo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${job.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(false)}"></nav>
+
+<div class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-modern p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="fw-bold mb-1" th:text="${job.title}">Job Title</h2>
+                        <div class="text-muted">
+                            <a th:href="@{/companies/{id}(id=${job.employer.id})}" class="text-decoration-none fw-semibold"
+                               th:text="${job.employer.companyName}">Company</a>
+                            <i th:if="${job.employer.isVerified}" class="bi bi-patch-check-fill text-primary ms-1"></i>
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-geo-alt me-1"></i><span th:text="${job.location}">Location</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge badge-soft-primary px-3 py-2" th:text="${job.jobType != null ? job.jobType.displayName : ''}">Type</span>
+                        <span class="badge badge-soft-info px-3 py-2" th:text="${job.experienceLevel != null ? job.experienceLevel.displayName : ''}">Exp</span>
+                    </div>
+                </div>
+
+                <div class="row g-3 py-3 border-top border-bottom small text-muted mb-4">
+                    <div class="col-sm-4">
+                        <strong>Compensation:</strong><br>
+                        <span th:if="${job.salaryMin != null || job.salaryMax != null}"
+                              th:text="${job.currency} + ' ' + (${job.salaryMin != null ? #numbers.formatDecimal(job.salaryMin, 0, 'COMMA', 0, 'POINT') : ''}) + (${job.salaryMin != null && job.salaryMax != null ? ' - ' : ''}) + (${job.salaryMax != null ? #numbers.formatDecimal(job.salaryMax, 0, 'COMMA', 0, 'POINT') : ''})">
+                        </span>
+                        <span th:if="${job.salaryMin == null && job.salaryMax == null}">Competitive / Negotiable</span>
+                    </div>
+                    <div class="col-sm-4">
+                        <strong>Openings:</strong><br>
+                        <span th:text="${job.positions} + ' position(s)'">1 position(s)</span>
+                    </div>
+                    <div class="col-sm-4">
+                        <strong>Posted:</strong><br>
+                        <span th:text="${#temporals.format(job.createdAt, 'MMM dd, yyyy')}">Date</span>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold">Job Description</h5>
+                <p class="text-secondary" style="white-space: pre-line;" th:text="${job.description}">Description</p>
+
+                <div th:if="${job.responsibilities != null && !#strings.isEmpty(job.responsibilities)}" class="mt-4">
+                    <h5 class="fw-bold">Responsibilities</h5>
+                    <p class="text-secondary" style="white-space: pre-line;" th:text="${job.responsibilities}"></p>
+                </div>
+
+                <div th:if="${job.requirements != null && !#strings.isEmpty(job.requirements)}" class="mt-4">
+                    <h5 class="fw-bold">Requirements</h5>
+                    <p class="text-secondary" style="white-space: pre-line;" th:text="${job.requirements}"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3">Actions</h5>
+
+                <!-- Job Seeker Actions -->
+                <div sec:authorize="hasRole('JOB_SEEKER')">
+                    <div th:if="${hasApplied}" class="alert alert-success small mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> You have already applied for this position.
+                    </div>
+                    <div th:if="${!hasApplied && job.status.name() == 'ACTIVE' && !job.expired}">
+                        <form th:action="@{/seeker/jobs/{id}/apply(id=${job.id})}" method="post" class="mb-3">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Cover Letter (Optional)</label>
+                                <textarea name="coverLetter" rows="4" class="form-control form-control-sm"
+                                          placeholder="Introduce yourself and explain why you're a great fit..."></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary fw-semibold">
+                                    <i class="bi bi-send me-1"></i>Apply Now
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div th:if="${job.status.name() != 'ACTIVE' || job.expired}" class="alert alert-warning small">
+                        This job posting is closed or expired.
+                    </div>
+
+                    <div class="d-grid mt-2">
+                        <button type="button"
+                                class="btn js-ajax-save-btn"
+                                th:classappend="${isSaved} ? 'btn-primary' : 'btn-outline-primary'"
+                                th:data-url="@{/seeker/api/jobs/{id}/save(id=${job.id})}">
+                            <i class="bi me-1" th:classappend="${isSaved} ? 'bi-bookmark-fill' : 'bi-bookmark'"></i>
+                            <span th:text="${isSaved} ? 'Saved' : 'Save Job'">Save Job</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guest Actions -->
+                <div sec:authorize="!isAuthenticated()" class="d-grid gap-2">
+                    <a th:href="@{/login}" class="btn btn-primary">Sign In to Apply</a>
+                    <a th:href="@{/register}" class="btn btn-outline-primary">Create Free Account</a>
+                </div>
+
+                <!-- Employer/Admin Info -->
+                <div sec:authorize="hasAnyRole('EMPLOYER','ADMIN')" class="small text-muted">
+                    <p class="mb-1"><strong>Status:</strong> <span th:text="${job.status.displayName}">ACTIVE</span></p>
+                    <p class="mb-1"><strong>Views:</strong> <span th:text="${job.views}">0</span></p>
+                    <p class="mb-0"><strong>Applications:</strong> <span th:text="${job.applicationsCount}">0</span></p>
+                </div>
+            </div>
+
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-2" th:text="${job.employer.companyName}">Company</h5>
+                <p class="small text-muted mb-2" th:if="${job.employer.industry != null}">
+                    <i class="bi bi-building me-1"></i><span th:text="${job.employer.industry}">Industry</span>
+                </p>
+                <p class="small text-muted mb-3" th:text="${#strings.abbreviate(job.employer.companyDescription != null ? job.employer.companyDescription : 'No company bio provided.', 160)}"></p>
+                <a th:href="@{/companies/{id}(id=${job.employer.id})}" class="btn btn-sm btn-outline-secondary w-100">View Company Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

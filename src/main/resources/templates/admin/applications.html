@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Monitor Applications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: adminSidebar('applications')}"></aside>
+
+    <main class="dashboard-content">
+        <h2 class="h4 fw-bold mb-4">Platform Application Monitoring</h2>
+
+        <div class="card-modern p-3 mb-4">
+            <form th:action="@{/admin/applications}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Search</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Job title, candidate name or email">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${selectedStatus == s}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-modern p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Job</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Applied On</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${applicationsPage.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${a.user.fullName}">Name</div>
+                            <div class="small text-muted" th:text="${a.user.email}">email</div>
+                        </td>
+                        <td th:text="${a.job.title}">Job</td>
+                        <td th:text="${a.job.employer.companyName}">Company</td>
+                        <td><span class="badge badge-soft-primary" th:text="${a.status.displayName}">PENDING</span></td>
+                        <td th:text="${#temporals.format(a.appliedAt, 'MMM dd, yyyy')}">Date</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

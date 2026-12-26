@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Platform Analytics')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: adminSidebar('analytics')}"></aside>
+
+    <main class="dashboard-content">
+        <h2 class="h4 fw-bold mb-4">Platform-Wide Analytics & Reports</h2>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card-modern stat-card p-3">
+                    <div class="small text-muted">Total Users (Active)</div>
+                    <div class="h4 fw-bold mb-0"><span th:text="${stats.totalUsers}">0</span> (<span th:text="${stats.activeUsers}">0</span>)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-modern stat-card info p-3">
+                    <div class="small text-muted">Seekers / Employers</div>
+                    <div class="h4 fw-bold mb-0"><span th:text="${stats.jobSeekersCount}">0</span> / <span th:text="${stats.employersCount}">0</span></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-modern stat-card success p-3">
+                    <div class="small text-muted">Verified Employers</div>
+                    <div class="h4 fw-bold mb-0" th:text="${stats.verifiedEmployersCount}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-modern stat-card warning p-3">
+                    <div class="small text-muted">Open to Work Candidates</div>
+                    <div class="h4 fw-bold mb-0" th:text="${stats.openToWorkCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3">Jobs & Applications Summary</h5>
+            <div class="row g-3 text-center">
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Total Jobs</div><div class="h4 fw-bold mb-0" th:text="${stats.totalJobs}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Active Jobs</div><div class="h4 fw-bold mb-0" th:text="${stats.activeJobs}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Closed Jobs</div><div class="h4 fw-bold mb-0" th:text="${stats.closedJobs}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Applications</div><div class="h4 fw-bold mb-0" th:text="${stats.totalApplications}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Hired</div><div class="h4 fw-bold mb-0" th:text="${stats.hiredApplications}">0</div></div></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Employer Analytics')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('analytics')}"></aside>
+
+    <main class="dashboard-content">
+        <h2 class="h4 fw-bold mb-4">Company Recruitment Analytics</h2>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card-modern stat-card p-3">
+                    <div class="small text-muted">Total Jobs Posted</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalJobs}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-modern stat-card info p-3">
+                    <div class="small text-muted">Total Views</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalViews}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-modern stat-card warning p-3">
+                    <div class="small text-muted">Applications Received</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalApplications}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-modern stat-card success p-3">
+                    <div class="small text-muted">Hired Candidates</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.hiredApplications}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3">Application Funnel Breakdown</h5>
+            <div class="row g-3 text-center">
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Pending</div><div class="h4 fw-bold mb-0" th:text="${stats.pendingApplications}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Reviewed</div><div class="h4 fw-bold mb-0" th:text="${stats.reviewedApplications}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Shortlisted</div><div class="h4 fw-bold mb-0" th:text="${stats.shortlistedApplications}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Rejected</div><div class="h4 fw-bold mb-0" th:text="${stats.rejectedApplications}">0</div></div></div>
+                <div class="col"><div class="p-3 bg-light rounded"><div class="small text-muted">Hired</div><div class="h4 fw-bold mb-0" th:text="${stats.hiredApplications}">0</div></div></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

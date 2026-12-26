@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Jobs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('jobs')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h4 fw-bold mb-0">My Job Postings</h2>
+            <a th:href="@{/employer/jobs/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Post New Job</a>
+        </div>
+
+        <div class="card-modern p-4">
+            <div th:if="${jobsPage.empty}" class="text-center text-muted py-5">
+                <p class="mb-3">You haven't posted any jobs yet.</p>
+                <a th:href="@{/employer/jobs/new}" class="btn btn-primary btn-sm">Create First Job</a>
+            </div>
+
+            <div class="table-responsive" th:if="${!jobsPage.empty}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Applicants</th>
+                        <th>Expires</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="job : ${jobsPage.content}">
+                        <td>
+                            <a th:href="@{/jobs/{id}(id=${job.id})}" class="fw-semibold text-decoration-none" th:text="${job.title}">Title</a>
+                            <div class="small text-muted" th:text="${job.location}">Location</div>
+                        </td>
+                        <td th:text="${job.jobType != null ? job.jobType.displayName : ''}">Type</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${job.status.name() == 'ACTIVE'} ? 'badge-soft-success' :
+                                                  (${job.status.name() == 'CLOSED'} ? 'badge-soft-danger' : 'badge-soft-secondary')"
+                                  th:text="${job.status.displayName}">ACTIVE</span>
+                        </td>
+                        <td th:text="${job.views}">0</td>
+                        <td>
+                            <a th:href="@{/employer/applicants(jobId=${job.id})}" th:text="${job.applicationsCount}">0</a>
+                        </td>
+                        <td th:text="${job.expiresAt != null ? #temporals.format(job.expiresAt, 'MMM dd, yyyy') : 'No expiry'}">Date</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a th:href="@{/employer/jobs/{id}/edit(id=${job.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form th:if="${job.status.name() != 'CLOSED'}" th:action="@{/employer/jobs/{id}/close(id=${job.id})}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Close</button>
+                                </form>
+                                <form th:action="@{/employer/jobs/{id}/delete(id=${job.id})}" method="post" class="m-0"
+                                      data-confirm="Delete this job posting and its applications?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

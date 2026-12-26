@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse Jobs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(false)}"></nav>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3">
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-funnel me-2"></i>Filter Jobs</h5>
+                <form th:action="@{/jobs}" th:object="${filter}" method="get">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Keywords</label>
+                        <input type="text" th:field="*{keyword}" class="form-control form-control-sm" placeholder="Title, skills, company">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Location</label>
+                        <input type="text" th:field="*{location}" class="form-control form-control-sm" placeholder="City or Remote">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Job Type</label>
+                        <select th:field="*{jobType}" class="form-select form-select-sm">
+                            <option value="">All Types</option>
+                            <option th:each="t : ${jobTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Experience Level</label>
+                        <select th:field="*{experienceLevel}" class="form-select form-select-sm">
+                            <option value="">All Levels</option>
+                            <option th:each="lvl : ${experienceLevels}" th:value="${lvl}" th:text="${lvl.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Min Salary</label>
+                        <input type="number" th:field="*{minSalary}" class="form-control form-control-sm" placeholder="e.g. 50000">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                        <a th:href="@{/jobs}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Job Results -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Open Positions</h4>
+                <span class="text-muted small" th:text="${jobsPage.totalElements} + ' job(s) found'">0 jobs found</span>
+            </div>
+
+            <div th:if="${jobsPage.empty}" class="card-modern p-5 text-center text-muted">
+                <i class="bi bi-search fs-1 mb-2 d-block"></i>
+                <p class="mb-0">No jobs matched your search criteria. Try adjusting your filters.</p>
+            </div>
+
+            <div class="row g-3" th:if="${!jobsPage.empty}">
+                <div class="col-md-6" th:each="job : ${jobsPage.content}">
+                    <div class="card-modern job-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <a th:href="@{/jobs/{id}(id=${job.id})}" class="text-decoration-none text-dark" th:text="${job.title}">Title</a>
+                                </h5>
+                                <div class="small text-muted">
+                                    <a th:href="@{/companies/{id}(id=${job.employer.id})}" class="text-decoration-none text-secondary"
+                                       th:text="${job.employer.companyName}">Company</a>
+                                    <i th:if="${job.employer.isVerified}" class="bi bi-patch-check-fill text-primary ms-1"></i>
+                                </div>
+                            </div>
+                            <span class="badge badge-soft-primary rounded-pill" th:text="${job.jobType != null ? job.jobType.displayName : ''}">Type</span>
+                        </div>
+
+                        <div class="small text-muted mb-3">
+                            <span class="me-3"><i class="bi bi-geo-alt me-1"></i><span th:text="${job.location}">Location</span></span>
+                            <span th:if="${job.experienceLevel != null}"><i class="bi bi-award me-1"></i><span th:text="${job.experienceLevel.displayName}">Exp</span></span>
+                        </div>
+
+                        <p class="small text-muted mb-3" th:text="${#strings.abbreviate(job.description, 120)}">Description...</p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="small fw-semibold text-success" th:if="${job.salaryMin != null || job.salaryMax != null}">
+                                <span th:text="${job.currency} + ' '"></span>
+                                <span th:if="${job.salaryMin != null}" th:text="${#numbers.formatDecimal(job.salaryMin, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span th:if="${job.salaryMin != null && job.salaryMax != null}"> - </span>
+                                <span th:if="${job.salaryMax != null}" th:text="${#numbers.formatDecimal(job.salaryMax, 0, 'COMMA', 0, 'POINT')}"></span>
+                            </span>
+                            <span class="small text-muted" th:if="${job.salaryMin == null && job.salaryMax == null}">Salary Negotiable</span>
+                            <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-sm btn-outline-primary">View Job</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <nav th:if="${jobsPage.totalPages > 1}" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${jobsPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/jobs(page=${jobsPage.number - 1}, keyword=${filter.keyword}, location=${filter.location}, jobType=${filter.jobType}, experienceLevel=${filter.experienceLevel}, minSalary=${filter.minSalary})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, jobsPage.totalPages - 1)}" th:classappend="${i == jobsPage.number} ? 'active'">
+                        <a class="page-link" th:href="@{/jobs(page=${i}, keyword=${filter.keyword}, location=${filter.location}, jobType=${filter.jobType}, experienceLevel=${filter.experienceLevel}, minSalary=${filter.minSalary})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${jobsPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/jobs(page=${jobsPage.number + 1}, keyword=${filter.keyword}, location=${filter.location}, jobType=${filter.jobType}, experienceLevel=${filter.experienceLevel}, minSalary=${filter.minSalary})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

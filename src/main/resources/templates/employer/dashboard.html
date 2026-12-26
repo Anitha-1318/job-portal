@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Employer Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: employerSidebar('dashboard')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h2 class="h4 fw-bold mb-1">
+                    <span th:text="${employer.companyName}">Company</span>
+                    <span th:if="${employer.isVerified}" class="badge badge-soft-primary ms-2 fs-6">Verified</span>
+                    <span th:if="${!employer.isVerified}" class="badge badge-soft-warning ms-2 fs-6">Pending Verification</span>
+                </h2>
+                <p class="text-muted small mb-0">Manage your job postings, applicants, and hiring pipeline.</p>
+            </div>
+            <a th:href="@{/employer/jobs/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Post New Job</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card p-3">
+                    <div class="small text-muted">Active Jobs</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.activeJobs}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card info p-3">
+                    <div class="small text-muted">Total Job Views</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalViews}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card warning p-3">
+                    <div class="small text-muted">Total Applicants</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalApplications}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card success p-3">
+                    <div class="small text-muted">Shortlisted / Hired</div>
+                    <div class="h3 fw-bold mb-0">
+                        <span th:text="${stats.shortlistedApplications}">0</span> / <span th:text="${stats.hiredApplications}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card-modern p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Applicants</h5>
+                        <a th:href="@{/employer/applicants}" class="small text-decoration-none">View All</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentApplications)}" class="text-muted small py-3">
+                        No applications received yet.
+                    </div>
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(recentApplications)}">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Job</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="app : ${recentApplications}">
+                                <td class="fw-semibold" th:text="${app.user.fullName}">Name</td>
+                                <td th:text="${app.job.title}">Job</td>
+                                <td><span class="badge badge-soft-primary" th:text="${app.status.displayName}">PENDING</span></td>
+                                <td class="text-end">
+                                    <a th:href="@{/employer/applicants/{id}(id=${app.id})}" class="btn btn-sm btn-outline-primary">Review</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card-modern p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Job Postings</h5>
+                        <a th:href="@{/employer/jobs}" class="small text-decoration-none">Manage</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentJobs)}" class="text-muted small py-3">
+                        No jobs posted yet.
+                    </div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(recentJobs)}">
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center" th:each="job : ${recentJobs}">
+                            <div>
+                                <div class="fw-semibold" th:text="${job.title}">Title</div>
+                                <div class="small text-muted">
+                                    <span th:text="${job.applicationsCount}">0</span> applicants • <span th:text="${job.views}">0</span> views
+                                </div>
+                            </div>
+                            <span class="badge badge-soft-secondary" th:text="${job.status.displayName}">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: adminSidebar('users')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <h2 class="h4 fw-bold mb-4">User Management</h2>
+
+        <div class="card-modern p-3 mb-4">
+            <form th:action="@{/admin/users}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Search</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Username, email, or name">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Role</label>
+                    <select name="role" class="form-select form-select-sm">
+                        <option value="">All Roles</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${selectedRole == r}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="isActive" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option value="true" th:selected="${selectedActive != null && selectedActive}">Active</option>
+                        <option value="false" th:selected="${selectedActive != null && !selectedActive}">Deactivated</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-modern p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${usersPage.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${u.fullName}">Name</div>
+                            <div class="small text-muted" th:text="'@' + ${u.username}">@user</div>
+                        </td>
+                        <td th:text="${u.email}">email</td>
+                        <td><span class="badge badge-soft-secondary" th:text="${u.role}">ROLE</span></td>
+                        <td>
+                            <span class="badge" th:classappend="${u.isActive} ? 'badge-soft-success' : 'badge-soft-danger'"
+                                  th:text="${u.isActive} ? 'Active' : 'Deactivated'">Active</span>
+                        </td>
+                        <td th:text="${#temporals.format(u.createdAt, 'MMM dd, yyyy')}">Date</td>
+                        <td class="text-end">
+                            <form th:action="@{/admin/users/{id}/toggle-active(id=${u.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${u.isActive} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                        th:text="${u.isActive} ? 'Deactivate' : 'Activate'">Toggle</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

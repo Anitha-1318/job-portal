@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Job Seeker Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: seekerSidebar('dashboard')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h2 class="h4 fw-bold mb-1">Welcome, <span th:text="${profile.user.fullName}">Job Seeker</span></h2>
+                <p class="text-muted small mb-0" th:text="${profile.headline != null ? profile.headline : 'Complete your profile and upload your resume to stand out.'}"></p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/seeker/profile}" class="btn btn-outline-primary btn-sm">Edit Profile</a>
+                <a th:href="@{/jobs}" class="btn btn-primary btn-sm">Find Jobs</a>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card p-3">
+                    <div class="small text-muted">Total Applications</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.totalApplications}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card warning p-3">
+                    <div class="small text-muted">Pending Review</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.pendingApplications}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card success p-3">
+                    <div class="small text-muted">Shortlisted</div>
+                    <div class="h3 fw-bold mb-0" th:text="${stats.shortlistedApplications}">0</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card-modern stat-card info p-3">
+                    <div class="small text-muted">Saved Jobs / Alerts</div>
+                    <div class="h3 fw-bold mb-0">
+                        <span th:text="${stats.savedJobsCount}">0</span> / <span th:text="${stats.activeAlertsCount}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card-modern p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Applications</h5>
+                        <a th:href="@{/seeker/applications}" class="small text-decoration-none">View All</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentApplications)}" class="text-muted small py-3">
+                        You haven't applied to any jobs yet. <a th:href="@{/jobs}">Browse open roles</a>.
+                    </div>
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(recentApplications)}">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead>
+                            <tr>
+                                <th>Role</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Applied</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="app : ${recentApplications}">
+                                <td>
+                                    <a th:href="@{/seeker/applications/{id}(id=${app.id})}" class="fw-semibold text-decoration-none" th:text="${app.job.title}">Title</a>
+                                </td>
+                                <td th:text="${app.job.employer.companyName}">Company</td>
+                                <td>
+                                    <span class="badge badge-soft-primary" th:text="${app.status.displayName}">PENDING</span>
+                                </td>
+                                <td th:text="${#temporals.format(app.appliedAt, 'MMM dd, yyyy')}">Date</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card-modern p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Latest Opportunities</h5>
+                        <a th:href="@{/jobs}" class="small text-decoration-none">Explore</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recommendedJobs)}" class="text-muted small">No active jobs available right now.</div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(recommendedJobs)}">
+                        <a th:each="job : ${recommendedJobs}" th:href="@{/jobs/{id}(id=${job.id})}"
+                           class="list-group-item list-group-item-action px-0">
+                            <div class="fw-semibold" th:text="${job.title}">Title</div>
+                            <div class="small text-muted">
+                                <span th:text="${job.employer.companyName}">Company</span> • <span th:text="${job.location}">Location</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

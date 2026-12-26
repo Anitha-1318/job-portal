@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile & Resume')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(true)}"></nav>
+
+<div class="dashboard-wrapper">
+    <aside th:replace="~{fragments/layout :: seekerSidebar('profile')}"></aside>
+
+    <main class="dashboard-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <h2 class="h4 fw-bold mb-4">My Profile & Resume</h2>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card-modern p-4">
+                    <form th:action="@{/seeker/profile}" th:object="${profileDto}" method="post">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">First Name *</label>
+                                <input type="text" th:field="*{firstName}" class="form-control" required>
+                                <div class="text-danger small" th:errors="*{firstName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Last Name *</label>
+                                <input type="text" th:field="*{lastName}" class="form-control" required>
+                                <div class="text-danger small" th:errors="*{lastName}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone</label>
+                                <input type="text" th:field="*{phone}" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Location</label>
+                                <input type="text" th:field="*{location}" class="form-control" placeholder="e.g., Austin, TX / Remote">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Professional Headline</label>
+                            <input type="text" th:field="*{headline}" class="form-control" placeholder="e.g., Senior Java & Spring Boot Developer">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Summary</label>
+                            <textarea th:field="*{summary}" rows="3" class="form-control"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Skills (comma separated)</label>
+                            <input type="text" th:field="*{skills}" class="form-control" placeholder="Java, Spring Boot, MySQL, Thymeleaf, Bootstrap">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Experience</label>
+                            <textarea th:field="*{experience}" rows="3" class="form-control"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Education</label>
+                            <textarea th:field="*{education}" rows="2" class="form-control"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Certifications</label>
+                            <textarea th:field="*{certifications}" rows="2" class="form-control"></textarea>
+                        </div>
+
+                        <div class="row g-3 mb-4 align-items-center">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Expected Salary</label>
+                                <input type="number" step="0.01" th:field="*{expectedSalary}" class="form-control">
+                            </div>
+                            <div class="col-md-6 pt-md-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" th:field="*{isOpenToWork}" id="openToWorkSwitch">
+                                    <label class="form-check-label fw-medium" for="openToWorkSwitch">Open to Work (visible to employers)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary px-4">Save Profile</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-modern p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Profile Photo</h5>
+                    <div class="mb-3 text-center">
+                        <img th:if="${profile.profileImage != null}" th:src="@{'/files/' + ${profile.profileImage}}"
+                             class="rounded-circle border" style="width:96px;height:96px;object-fit:cover;" alt="Avatar">
+                        <div th:if="${profile.profileImage == null}" class="avatar-circle mx-auto" style="width:96px;height:96px;font-size:2rem;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    </div>
+                    <form th:action="@{/seeker/profile/avatar}" method="post" enctype="multipart/form-data">
+                        <input type="file" name="avatarFile" class="form-control form-control-sm mb-2" accept=".png,.jpg,.jpeg,.webp" required>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Upload Photo</button>
+                    </form>
+                </div>
+
+                <div class="card-modern p-4">
+                    <h5 class="fw-bold mb-3">Resume Upload</h5>
+                    <p class="small text-muted">Accepted formats: PDF, DOC, DOCX (Max 5MB).</p>
+                    <div th:if="${profile.resumeUrl != null}" class="alert alert-light border small mb-3">
+                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                        Current Resume:
+                        <a th:href="@{'/files/' + ${profile.resumeUrl}}" target="_blank" class="fw-semibold">View / Download</a>
+                    </div>
+                    <form th:action="@{/seeker/profile/resume}" method="post" enctype="multipart/form-data">
+                        <input type="file" name="resumeFile" class="form-control form-control-sm mb-2" accept=".pdf,.doc,.docx" required>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Upload / Replace Resume</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

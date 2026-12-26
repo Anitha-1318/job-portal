@@ -1,0 +1,189 @@
+:root {
+    --jp-primary: #4f46e5;
+    --jp-primary-dark: #4338ca;
+    --jp-secondary: #0f172a;
+    --jp-bg: #f8fafc;
+    --jp-card-bg: #ffffff;
+    --jp-border: #e2e8f0;
+    --jp-text-muted: #64748b;
+    --jp-sidebar-width: 260px;
+}
+
+body {
+    background-color: var(--jp-bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--jp-primary) !important;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4f46e5 100%);
+    color: #ffffff;
+    padding: 4.5rem 0;
+}
+
+.hero-search-card {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+
+.card-modern {
+    background: var(--jp-card-bg);
+    border: 1px solid var(--jp-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.job-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.08);
+}
+
+.stat-card {
+    border-left: 4px solid var(--jp-primary);
+}
+
+.stat-card.success { border-left-color: #10b981; }
+.stat-card.warning { border-left-color: #f59e0b; }
+.stat-card.info    { border-left-color: #06b6d4; }
+.stat-card.danger  { border-left-color: #ef4444; }
+
+/* Dashboard Layout with Sidebar */
+.dashboard-wrapper {
+    display: flex;
+    flex: 1;
+    min-height: calc(100vh - 60px);
+}
+
+.dashboard-sidebar {
+    width: var(--jp-sidebar-width);
+    background-color: var(--jp-secondary);
+    color: #cbd5e1;
+    flex-shrink: 0;
+    padding: 1.5rem 1rem;
+    transition: transform 0.25s ease;
+}
+
+.dashboard-sidebar .sidebar-heading {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    padding: 0 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.dashboard-sidebar .nav-link {
+    color: #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-sidebar .nav-link:hover,
+.dashboard-sidebar .nav-link.active {
+    background-color: rgba(79, 70, 229, 0.22);
+    color: #ffffff;
+}
+
+.dashboard-sidebar .nav-link.active {
+    background-color: var(--jp-primary);
+}
+
+.dashboard-content {
+    flex: 1;
+    padding: 1.75rem;
+    overflow-x: hidden;
+}
+
+.badge-soft-primary {
+    background-color: #eef2ff;
+    color: #4338ca;
+}
+
+.badge-soft-success {
+    background-color: #ecfdf5;
+    color: #047857;
+}
+
+.badge-soft-warning {
+    background-color: #fffbeb;
+    color: #b45309;
+}
+
+.badge-soft-danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.badge-soft-info {
+    background-color: #ecfeff;
+    color: #0e7490;
+}
+
+.badge-soft-secondary {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.avatar-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #eef2ff;
+    color: var(--jp-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.timeline-log {
+    white-space: pre-line;
+    font-size: 0.875rem;
+    background: #f8fafc;
+    border-left: 3px solid var(--jp-primary);
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+}
+
+.btn-primary {
+    background-color: var(--jp-primary);
+    border-color: var(--jp-primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--jp-primary-dark);
+    border-color: var(--jp-primary-dark);
+}
+
+@media (max-width: 991.98px) {
+    .dashboard-sidebar {
+        position: fixed;
+        top: 56px;
+        bottom: 0;
+        left: 0;
+        z-index: 1040;
+        transform: translateX(-100%);
+    }
+    .dashboard-sidebar.show {
+        transform: translateX(0);
+    }
+}
