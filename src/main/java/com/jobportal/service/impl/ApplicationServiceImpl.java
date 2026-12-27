@@ -127,6 +127,10 @@ public class ApplicationServiceImpl implements ApplicationService {
         if (!application.getJob().getEmployer().getUser().getId().equals(employerUserId)) {
             throw new UnauthorizedActionException("You are not authorized to view this applicant.");
         }
+        if (application.getJobSeeker() == null && application.getUser() != null) {
+            JobSeekerProfile profile = jobSeekerProfileService.getOrCreateByUserId(application.getUser().getId());
+            application.setJobSeeker(profile);
+        }
         return application;
     }
 
@@ -163,7 +167,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Override
     @Transactional(readOnly = true)
     public Application getById(Long applicationId) {
-        return applicationRepository.findById(applicationId)
+        return applicationRepository.findDetailedById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found with ID: " + applicationId));
     }
 }

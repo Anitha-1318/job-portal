@@ -15,28 +15,28 @@
         <div class="card-modern p-4">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                 <div>
-                    <h3 class="fw-bold mb-1" th:text="${application.job.title}">Job Title</h3>
-                    <div class="text-muted" th:text="${application.job.employer.companyName} + ' • ' + ${application.job.location}">Company</div>
+                    <h3 class="fw-bold mb-1" th:text="${jobApplication.job.title}">Job Title</h3>
+                    <div class="text-muted" th:text="${jobApplication.job.employer.companyName} + ' • ' + ${jobApplication.job.location}">Company</div>
                 </div>
-                <span class="badge badge-soft-primary fs-6 px-3 py-2" th:text="${application.status.displayName}">PENDING</span>
+                <span class="badge badge-soft-primary fs-6 px-3 py-2" th:text="${jobApplication.status.displayName}">PENDING</span>
             </div>
 
             <div class="row g-3 small text-muted mb-4">
-                <div class="col-md-4"><strong>Applied:</strong> <span th:text="${#temporals.format(application.appliedAt, 'MMM dd, yyyy HH:mm')}"></span></div>
-                <div class="col-md-4"><strong>Last Updated:</strong> <span th:text="${#temporals.format(application.updatedAt, 'MMM dd, yyyy HH:mm')}"></span></div>
-                <div class="col-md-4" th:if="${application.resumeUrl != null}">
+                <div class="col-md-4"><strong>Applied:</strong> <span th:text="${#temporals.format(jobApplication.appliedAt, 'MMM dd, yyyy HH:mm')}"></span></div>
+                <div class="col-md-4"><strong>Last Updated:</strong> <span th:text="${#temporals.format(jobApplication.updatedAt, 'MMM dd, yyyy HH:mm')}"></span></div>
+                <div class="col-md-4" th:if="${jobApplication.resumeUrl != null}">
                     <strong>Resume Sent:</strong>
-                    <a th:href="@{'/files/' + ${application.resumeUrl}}" target="_blank">View Resume</a>
+                    <a th:href="@{'/files/' + ${jobApplication.resumeUrl}}" target="_blank">View Resume</a>
                 </div>
             </div>
 
-            <div th:if="${application.coverLetter != null && !#strings.isEmpty(application.coverLetter)}" class="mb-4">
+            <div th:if="${jobApplication.coverLetter != null && !#strings.isEmpty(jobApplication.coverLetter)}" class="mb-4">
                 <h6 class="fw-bold">Your Cover Letter</h6>
-                <p class="text-secondary mb-0" style="white-space: pre-line;" th:text="${application.coverLetter}"></p>
+                <p class="text-secondary mb-0" style="white-space: pre-line;" th:text="${jobApplication.coverLetter}"></p>
             </div>
 
             <h6 class="fw-bold">Status History & Employer Notes</h6>
-            <div class="timeline-log" th:text="${application.notes != null ? application.notes : 'No updates recorded yet.'}"></div>
+            <div class="timeline-log" th:text="${jobApplication.notes != null ? jobApplication.notes : 'No updates recorded yet.'}"></div>
         </div>
     </main>
 </div>

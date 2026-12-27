@@ -17,8 +17,20 @@ import java.util.Optional;
 public interface ApplicationRepository extends JpaRepository<Application, Long> {
 
     @Override
-    @EntityGraph(attributePaths = {"job", "job.employer", "job.employer.user", "jobSeeker", "user"})
+    @EntityGraph(attributePaths = {"job", "job.employer", "job.employer.user", "jobSeeker", "jobSeeker.user", "user"})
     Optional<Application> findById(Long id);
+
+    @Query("""
+            SELECT a FROM Application a
+            JOIN FETCH a.job j
+            JOIN FETCH j.employer e
+            JOIN FETCH e.user
+            LEFT JOIN FETCH a.jobSeeker js
+            LEFT JOIN FETCH js.user
+            LEFT JOIN FETCH a.user
+            WHERE a.id = :id
+            """)
+    Optional<Application> findDetailedById(@Param("id") Long id);
 
     Optional<Application> findByJobIdAndJobSeekerId(Long jobId, Long jobSeekerId);
 

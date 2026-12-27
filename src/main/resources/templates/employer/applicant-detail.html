@@ -18,40 +18,51 @@
                 <div class="card-modern p-4 mb-4">
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div>
-                            <h3 class="fw-bold mb-1" th:text="${application.user.fullName}">Candidate Name</h3>
+                            <h3 class="fw-bold mb-1" th:text="${jobApplication.jobSeeker.user.fullName}">Candidate Name</h3>
                             <div class="text-muted small">
-                                <span th:text="${application.user.email}">Email</span>
-                                <span th:if="${application.user.phone != null}" th:text="' • ' + ${application.user.phone}"></span>
+                                <span th:text="${jobApplication.jobSeeker.user.email}">Email</span>
+                                <span th:if="${jobApplication.jobSeeker.user.phone != null}" th:text="' • ' + ${jobApplication.jobSeeker.user.phone}"></span>
                             </div>
-                            <div class="small fw-semibold text-primary mt-1" th:text="${application.jobSeeker.headline}">Headline</div>
+                            <div class="small fw-semibold text-primary mt-1" th:if="${jobApplication.jobSeeker.headline != null}" th:text="${jobApplication.jobSeeker.headline}">Headline</div>
                         </div>
-                        <span class="badge badge-soft-primary fs-6 px-3 py-2" th:text="${application.status.displayName}">PENDING</span>
+                        <span class="badge badge-soft-primary fs-6 px-3 py-2" th:text="${jobApplication.status.displayName}">PENDING</span>
                     </div>
 
-                    <p class="small text-muted mb-3" th:if="${application.jobSeeker.skills != null}">
-                        <strong>Skills:</strong> <span th:text="${application.jobSeeker.skills}"></span>
+                    <p class="small text-muted mb-3" th:if="${jobApplication.jobSeeker.skills != null && !#strings.isEmpty(jobApplication.jobSeeker.skills)}">
+                        <strong>Skills:</strong> <span th:text="${jobApplication.jobSeeker.skills}"></span>
                     </p>
 
-                    <div th:if="${application.resumeUrl != null}" class="mb-4">
-                        <a th:href="@{'/files/' + ${application.resumeUrl}}" target="_blank" class="btn btn-outline-primary btn-sm">
+                    <div th:if="${jobApplication.jobSeeker.experience != null && !#strings.isEmpty(jobApplication.jobSeeker.experience)}" class="mb-3">
+                        <h6 class="fw-bold">Experience</h6>
+                        <p class="text-secondary small mb-0" style="white-space: pre-line;" th:text="${jobApplication.jobSeeker.experience}"></p>
+                    </div>
+
+                    <div th:if="${jobApplication.jobSeeker.education != null && !#strings.isEmpty(jobApplication.jobSeeker.education)}" class="mb-3">
+                        <h6 class="fw-bold">Education</h6>
+                        <p class="text-secondary small mb-0" style="white-space: pre-line;" th:text="${jobApplication.jobSeeker.education}"></p>
+                    </div>
+
+                    <div th:with="resumePath=${jobApplication.resumeUrl != null && !#strings.isEmpty(jobApplication.resumeUrl) ? jobApplication.resumeUrl : jobApplication.jobSeeker.resumeUrl}"
+                         th:if="${resumePath != null && !#strings.isEmpty(resumePath)}" class="mb-4">
+                        <a th:href="@{'/files/' + ${resumePath}}" target="_blank" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-file-earmark-pdf me-1"></i>View / Download Resume
                         </a>
                     </div>
 
-                    <div th:if="${application.coverLetter != null && !#strings.isEmpty(application.coverLetter)}" class="mb-4">
+                    <div th:if="${jobApplication.coverLetter != null && !#strings.isEmpty(jobApplication.coverLetter)}" class="mb-4">
                         <h6 class="fw-bold">Cover Letter</h6>
-                        <p class="text-secondary small mb-0" style="white-space: pre-line;" th:text="${application.coverLetter}"></p>
+                        <p class="text-secondary small mb-0" style="white-space: pre-line;" th:text="${jobApplication.coverLetter}"></p>
                     </div>
 
                     <h6 class="fw-bold">Status History</h6>
-                    <div class="timeline-log" th:text="${application.notes != null ? application.notes : 'No notes yet.'}"></div>
+                    <div class="timeline-log" th:text="${jobApplication.notes != null ? jobApplication.notes : 'No notes yet.'}"></div>
                 </div>
             </div>
 
             <div class="col-lg-4">
                 <div class="card-modern p-4">
                     <h5 class="fw-bold mb-3">Update Decision</h5>
-                    <form th:action="@{/employer/applicants/{id}/status(id=${application.id})}" th:object="${statusDto}" method="post">
+                    <form th:action="@{/employer/applicants/{id}/status(id=${jobApplication.id})}" th:object="${statusDto}" method="post">
                         <div class="mb-3">
                             <label class="form-label small fw-semibold">Application Status</label>
                             <select th:field="*{status}" class="form-select">

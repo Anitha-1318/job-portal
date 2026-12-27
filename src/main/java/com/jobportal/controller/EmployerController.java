@@ -231,7 +231,7 @@ public class EmployerController {
         ApplicationStatusUpdateDto statusDto = new ApplicationStatusUpdateDto();
         statusDto.setStatus(application.getStatus());
 
-        model.addAttribute("application", application);
+        model.addAttribute("jobApplication", application);
         model.addAttribute("statusDto", statusDto);
         model.addAttribute("statuses", ApplicationStatus.values());
         return "employer/applicant-detail";

@@ -168,7 +168,7 @@ public class JobSeekerController {
                                     @PathVariable Long id,
                                     Model model) {
         Application application = applicationService.getApplicationForJobSeeker(currentUser.getId(), id);
-        model.addAttribute("application", application);
+        model.addAttribute("jobApplication", application);
         return "seeker/application-detail";
     }
 
